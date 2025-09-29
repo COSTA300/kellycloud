@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KellyCloud — Dashboard</title>
+    <meta name="description" content="KellyCloud Dashboard — manage your cloud storage, view analytics, and organize files with our secure cloud platform.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="KellyCloud — Dashboard">
+    <meta property="og:description" content="Manage your cloud storage, view analytics, and organize files with KellyCloud's secure platform.">
+    <meta property="og:url" content="https://kellycloud.example/dashboard.html">
+    <meta property="og:image" content="https://kellycloud.example/assets/kellycloud-logo.svg">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="KellyCloud — Dashboard">
+    <meta name="twitter:description" content="Manage your cloud storage, view analytics, and organize files with KellyCloud's secure platform.">
+    <meta name="twitter:image" content="https://kellycloud.example/assets/kellycloud-logo.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/kellycloud-logo.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <!-- Flatpickr date picker styles (dark theme to match app) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: var(--kelly-gray-900);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            z-index: 1000;
+            transition: all 0.3s;
+            border-right: 1px solid var(--kelly-gray-800);
+        }
+        .sidebar.collapsed {
+            width: 70px;
+        }
+        .sidebar .nav-link {
+            color: var(--kelly-gray-300);
+            padding: 12px 20px;
+            border-radius: var(--kelly-radius-sm);
+            margin: 4px 12px;
+            transition: var(--kelly-transition-fast);
+            font-weight: 500;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: var(--kelly-white);
+            background: var(--kelly-primary);
+            transform: none;
+        }
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 12px;
+        }
+        .main-content {
+            margin-left: 250px;
+            transition: all 0.3s;
+            min-height: 100vh;
+            background: var(--kelly-gray-50);
+        }
+        .main-content.expanded {
+            margin-left: 70px;
+        }
+        .top-navbar {
+            background: var(--kelly-white);
+            box-shadow: var(--kelly-shadow-2);
+            padding: var(--kelly-space-4) var(--kelly-space-8);
+            margin-bottom: var(--kelly-space-8);
+            position: sticky;
+            top: 0;
+            z-index: 1200; /* stay above content/cards while scrolling */
+        }
+        .stats-card {
+            background: var(--kelly-white);
+            border-radius: var(--kelly-radius-lg);
+            padding: var(--kelly-space-6);
+            box-shadow: var(--kelly-shadow-2);
+            border: 1px solid var(--kelly-gray-200);
+            transition: var(--kelly-transition-fast);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .stats-card:hover {
+            box-shadow: var(--kelly-shadow-8);
+            border-color: var(--kelly-gray-300);
+        }
+        .stats-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--kelly-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--kelly-font-size-lg);
+            color: var(--kelly-white);
+            background: var(--kelly-primary);
+        }
+        /* Override Bootstrap background colors for KellyCloud design */
+        .stats-icon.bg-primary {
+            background: var(--kelly-primary) !important;
+        }
+        .stats-icon.bg-success {
+            background: var(--kelly-accent-green) !important;
+        }
+        .stats-icon.bg-warning {
+            background: var(--kelly-accent-orange) !important;
+        }
+        .stats-icon.bg-info {
+            background: var(--kelly-accent-teal) !important;
+        }
+        /* KellyCloud Dropdown Menu Styling */
+        .dropdown-menu {
+            background: var(--kelly-white);
+            border: 1px solid var(--kelly-gray-200);
+            border-radius: var(--kelly-radius-lg);
+            box-shadow: var(--kelly-shadow-8);
+            padding: var(--kelly-space-2);
+            margin-top: var(--kelly-space-2);
+            min-width: 200px;
+        }
+        .dropdown-item {
+            color: var(--kelly-gray-700);
+            padding: var(--kelly-space-3) var(--kelly-space-4);
+            border-radius: var(--kelly-radius-sm);
+            transition: var(--kelly-transition-fast);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+        .dropdown-item:hover {
+            background: var(--kelly-primary-light);
+            color: var(--kelly-primary);
+        }
+        .dropdown-item i {
+            color: var(--kelly-gray-600);
+            width: 16px;
+            margin-right: var(--kelly-space-3);
+        }
+        .dropdown-item:hover i {
+            color: var(--kelly-primary);
+        }
+        .dropdown-divider {
+            border-top: 1px solid var(--kelly-gray-200);
+            margin: var(--kelly-space-2) 0;
+        }
+        .btn-outline-secondary {
+            border-color: var(--kelly-gray-300);
+            color: var(--kelly-gray-700);
+            background: var(--kelly-white);
+            transition: var(--kelly-transition-fast);
+        }
+        .btn-outline-secondary:hover {
+            background: var(--kelly-gray-100);
+            border-color: var(--kelly-gray-400);
+            color: var(--kelly-gray-900);
+        }
+        /* Ensure dropdown buttons have equal heights */
+        .dropdown .btn {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+        }
+        .dropdown .btn .badge {
+            margin-left: var(--kelly-space-2);
+        }
+        /* iCloud-style Storage Visualization */
+        .storage-visualization {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .storage-bar-container {
+            position: relative;
+        }
+        
+        .storage-bar {
+            height: 24px;
+            border-radius: 12px;
+            background: var(--kelly-gray-200);
+            overflow: hidden;
+            display: flex;
+            border: 1px solid var(--kelly-gray-300);
+        }
+        /* Hide empty storage bars so an empty line doesn't appear before data loads */
+        .storage-bar:empty { display: none; }
+        
+        .storage-segment {
+            height: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            min-width: 2px;
+        }
+        
+        .storage-segment:hover {
+            opacity: 0.8;
+            transform: scaleY(1.1);
+        }
+        
+        /* Updated file categories - Documents, Photos, Videos, Others */
+        .storage-segment.documents {
+            background: linear-gradient(135deg, #FFCC00, #D9A600);
+        }
+        
+        .storage-segment.photos {
+            background: linear-gradient(135deg, #007AFF, #0051D5);
+        }
+        
+        .storage-segment.videos {
+            background: linear-gradient(135deg, #FF7A00, #C05F00);
+        }
+        
+        .storage-segment.others {
+            background: linear-gradient(135deg, #8E8E93, #6D6D70);
+        }
+        
+        .storage-summary {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--kelly-gray-900);
+        }
+        
+        .storage-percentage {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .storage-legend {
+            margin-top: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--kelly-gray-50);
+            border-radius: 8px;
+            border: 1px solid var(--kelly-gray-200);
+            transition: all 0.2s ease;
+        }
+        
+        .legend-item:hover {
+            background: var(--kelly-gray-100);
+            transform: translateY(-1px);
+            box-shadow: var(--kelly-shadow-2);
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        
+        /* Legend color squares to match progress bar segments exactly */
+        .legend-color.documents {
+            background: linear-gradient(135deg, #FFCC00, #D9A600);
+        }
+        
+        .legend-color.photos {
+            background: linear-gradient(135deg, #007AFF, #0051D5);
+        }
+        
+        .legend-color.videos {
+            background: linear-gradient(135deg, #FF7A00, #C05F00);
+        }
+        
+        .legend-color.others {
+            background: linear-gradient(135deg, #8E8E93, #6D6D70);
+        }
+        
+        .legend-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--kelly-gray-700);
+            flex: 1;
+        }
+        
+        .legend-size {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--kelly-gray-900);
+        }
+        
+        .storage-breakdown {
+            background: var(--kelly-gray-50);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--kelly-gray-200);
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--kelly-gray-200);
+        }
+        
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .breakdown-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--kelly-gray-700);
+            display: flex;
+            align-items: center;
+        }
+        
+        .breakdown-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+        
+        /* Breakdown icon colors to match segments */
+        .breakdown-icon.documents {
+            background: linear-gradient(135deg, #FFCC00, #D9A600);
+        }
+        
+        .breakdown-icon.photos {
+            background: linear-gradient(135deg, #007AFF, #0051D5);
+        }
+        
+        .breakdown-icon.videos {
+            background: linear-gradient(135deg, #FF7A00, #C05F00);
+        }
+        
+        .breakdown-icon.others {
+            background: linear-gradient(135deg, #8E8E93, #6D6D70);
+        }
+        
+        .breakdown-size {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--kelly-gray-900);
+        }
+        
+        /* Message Container Styling */
+        #messageContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+            min-width: 300px;
+        }
+        #messageContainer .alert {
+            border-radius: var(--kelly-radius-lg);
+            box-shadow: var(--kelly-shadow-8);
+            border: none;
+            padding: var(--kelly-space-4);
+            margin-bottom: var(--kelly-space-2);
+            font-weight: 500;
+        }
+        #messageContainer .alert-success {
+            background: var(--kelly-accent-green);
+            color: var(--kelly-white);
+        }
+        #messageContainer .alert-danger {
+            background: var(--kelly-accent-red);
+            color: var(--kelly-white);
+        }
+        #messageContainer .alert-warning {
+            background: var(--kelly-accent-orange);
+            color: var(--kelly-white);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        /* Ensure equal height stats cards */
+        .row.mb-4 {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .row.mb-4 .col-md-3,
+        .row.mb-4 .col-lg-3 {
+            display: flex;
+        }
+        .file-card {
+            background: var(--kelly-white);
+            border-radius: var(--kelly-radius-lg);
+            padding: var(--kelly-space-4);
+            margin-bottom: var(--kelly-space-4);
+            box-shadow: var(--kelly-shadow-2);
+            transition: all 0.3s;
+        }
+        .file-card:hover {
+            box-shadow: var(--kelly-shadow-8);
+            transform: translateY(-2px);
+        }
+        .progress-container {
+            background: var(--kelly-gray-100);
+            border-radius: var(--kelly-radius-lg);
+            height: 20px;
+            overflow: hidden;
+        }
+        .progress-bar-custom {
+            height: 100%;
+            border-radius: var(--kelly-radius-lg);
+            transition: all 0.3s ease;
+            min-width: 0.5%;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        /* Ensure action buttons are the same size */
+        .btn-sm {
+            min-width: 80px;
+            width: 80px;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        
+        /* KellyCloud action button styling */
+        .table .btn-primary {
+            margin-right: 20px !important;
+            background: var(--kelly-primary) !important;
+            border-color: var(--kelly-primary) !important;
+            color: #fff !important;
+            border-radius: 0 !important; /* sharp edges */
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08) !important;
+            transition: var(--kelly-transition-fast) !important;
+        }
+        .table .btn-primary:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12) !important;
+        }
+        .table .btn-primary:focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.18) !important;
+        }
+
+        .table .btn-danger {
+            background: var(--kelly-accent-red) !important;
+            border-color: var(--kelly-accent-red) !important;
+            color: #fff !important;
+            border-radius: 0 !important; /* sharp edges */
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08) !important;
+            transition: var(--kelly-transition-fast) !important;
+        }
+        .table .btn-danger:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12) !important;
+        }
+        .table .btn-danger:focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(255,59,48,0.18) !important;
+        }
+
+        /* Date filter styling (KellyCloud light theme) */
+        .date-filter .form-control.date-input,
+        .date-filter .form-select.preset-input {
+            height: 38px !important;
+            background: var(--kelly-white) !important;
+            border: 1px solid var(--kelly-gray-300) !important;
+            color: var(--kelly-gray-800) !important;
+            border-radius: var(--kelly-radius-sm) !important;
+            padding: 6px 10px !important;
+            box-shadow: var(--kelly-shadow-1) !important;
+            transition: var(--kelly-transition-fast) !important;
+        }
+        .date-filter .form-control.date-input:focus,
+        .date-filter .form-select.preset-input:focus {
+            border-color: var(--kelly-primary) !important;
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.15) !important;
+            outline: none !important;
+        }
+        .date-filter .date-input::-webkit-calendar-picker-indicator {
+            filter: invert(30%);
+            cursor: pointer;
+        }
+        .date-filter .date-label {
+            font-size: 12px;
+            color: var(--kelly-gray-600);
+            margin-left: 2px;
+            margin-bottom: 4px;
+        }
+        .date-filter #applyCustomDate {
+            height: 38px;
+            border-color: var(--kelly-primary);
+            color: #fff;
+            background: var(--kelly-primary);
+        }
+        .date-filter #applyCustomDate:hover {
+            filter: brightness(1.05);
+        }
+
+        /* Equal heights for controls in the My Files toolbar */
+        .date-filter .preset-input,
+        .date-filter .form-control,
+        .date-filter .btn {
+            height: 42px !important;
+            line-height: 1.25 !important;
+            padding-top: 8px !important;
+            padding-bottom: 8px !important;
+        }
+
+        /* Tweak select specifically to visually match inputs/buttons */
+        .date-filter .form-select.preset-input {
+            height: 42px !important;
+            padding-left: 12px !important;
+            padding-right: 12px !important; /* equal to left */
+            line-height: 26px !important; /* ensures visual height equals inputs/buttons */
+            box-sizing: border-box !important;
+            background-position: right 12px center !important; /* align chevron with equal padding */
+        }
+
+        /* Force Start/End date inputs to exact height */
+        .date-filter .form-control.date-input {
+            height: 42px !important;
+            padding-left: 12px !important;
+            padding-right: 12px !important; /* equal to left */
+            line-height: 26px !important;
+            box-sizing: border-box !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: textfield !important;
+            appearance: none !important;
+        }
+        /* Normalize native date icon spacing to avoid extra right gap */
+        input[type="date"].form-control.date-input::-webkit-calendar-picker-indicator {
+            margin: 0 !important;
+            display: none !important; /* remove reserved icon space; we use Flatpickr */
+        }
+
+        /* Inline right-aligned labels inside date inputs */
+        .date-inline-wrapper {
+            width: 220px;
+        }
+        .date-inline-wrapper .date-inline-hint {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--kelly-gray-500);
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        .date-inline-label {
+            color: var(--kelly-gray-700);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Keep toolbar items aligned on a single line when space allows */
+        .date-filter {
+            gap: 12px !important;
+        }
+        @media (max-width: 992px) {
+            .date-filter {
+                flex-wrap: wrap !important;
+            }
+        }
+
+        /* Give the first preset select some breathing room from the title */
+        #fileDatePreset.preset-input {
+            margin-left: 24px !important; /* give more breathing room from title */
+        }
+
+        /* Ensure calendar overlays and never shifts layout */
+        .flatpickr-calendar {
+            z-index: 10000 !important;
+        }
+
+        /* Flatpickr overrides to match KellyCloud light theme */
+        .flatpickr-calendar {
+            background: var(--kelly-white) !important;
+            color: var(--kelly-gray-800) !important;
+            border: 1px solid var(--kelly-gray-200) !important;
+            box-shadow: var(--kelly-shadow-8) !important;
+        }
+        .flatpickr-months,
+        .flatpickr-weekdays {
+            background: var(--kelly-white) !important;
+            border-bottom: 1px solid var(--kelly-gray-200) !important;
+        }
+        .flatpickr-current-month .cur-month,
+        .flatpickr-current-month .numInputWrapper input,
+        .flatpickr-weekday {
+            color: var(--kelly-gray-600) !important;
+        }
+        .flatpickr-day {
+            color: var(--kelly-gray-800) !important;
+            border-radius: 8px !important;
+        }
+        .flatpickr-day:hover {
+            background: var(--kelly-primary-light) !important;
+            border-color: var(--kelly-primary) !important;
+        }
+        .flatpickr-day.today {
+            border-color: var(--kelly-primary) !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.inRange.selected {
+            background: var(--kelly-primary) !important;
+            border-color: var(--kelly-primary) !important;
+            color: #fff !important;
+            border-radius: 50% !important; /* circular highlight */
+        }
+
+        /* Small-screen maintenance mode */
+        .small-screen-message {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            color: var(--kelly-gray-900);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+        .small-screen-message .content {
+            max-width: 520px;
+        }
+        .small-screen-message h1 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        .small-screen-message p {
+            font-size: 16px;
+            color: var(--kelly-gray-600);
+        }
+        @media (max-width: 992px) {
+            .small-screen-message { display: flex; }
+            .main-content, .sidebar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Small screen overlay -->
+    <div class="small-screen-message" aria-live="polite" aria-atomic="true">
+        <div class="content">
+            <h1>Mobile vibes detected 📱</h1>
+            <p>
+                This dashboard is currently “not available, working on it”.
+                For now, please use a desktop or a bigger screen. We’ll make
+                it gorgeous on phones soon — pinky promise 😅
+            </p>
+        </div>
+    </div>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="p-3">
+            <div class="d-flex align-items-center mb-4 mt-1">
+                <img src="assets/kellycloud-logo.svg" alt="KellyCloud" width="28" height="28" class="me-1">
+                <span class="brand-gradient fw-bold fs-5" id="sidebar-brand">KellyCloud</span>
+            </div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-section="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="files">
+                        <i class="fas fa-folder"></i>
+                        <span>My Files</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="upload">
+                        <i class="fas fa-upload"></i>
+                        <span>Upload</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="analytics">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="plans">
+                        <i class="fas fa-crown"></i>
+                        <span>Plans</span>
+                    </a>
+                </li>
+                    <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="profile">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    </li>
+                    <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                    </li>
+                </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <div class="top-navbar d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-outline-secondary me-3 d-md-none" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h4 class="mb-0" id="pageTitle">Dashboard</h4>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="dropdown me-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge bg-danger rounded-pill ms-1">3</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">New file uploaded</a></li>
+                        <li><a class="dropdown-item" href="#">Storage 80% full</a></li>
+                        <li><a class="dropdown-item" href="#">Plan expires soon</a></li>
+                    </ul>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <span id="userDisplayName">User</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" data-section="profile"><i class="fas fa-user me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="#" data-section="settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="logoutLink"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid px-4">
+            <!-- Dashboard Section -->
+            <div class="content-section active" id="dashboard-section">
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <div class="d-flex align-items-center">
+                                <div class="stats-icon bg-primary me-3">
+                                    <i class="fas fa-hdd"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Storage Used</h6>
+                                    <h4 class="mb-0" id="storageUsedDisplay">0 MB</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <div class="d-flex align-items-center">
+                                <div class="stats-icon bg-success me-3">
+                                    <i class="fas fa-file"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Total Files</h6>
+                                    <h4 class="mb-0" id="totalFilesDisplay">0</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card" id="currentPlanCard">
+                            <div class="d-flex align-items-center">
+                                <div class="stats-icon bg-warning me-3" id="currentPlanIcon">
+                                    <i class="fas fa-crown"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Current Plan</h6>
+                                    <h4 class="mb-0" id="currentPlanDisplay">Basic</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <div class="d-flex align-items-center">
+                                <div class="stats-icon bg-info me-3">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Member Since</h6>
+                                    <h4 class="mb-0" id="memberSinceDisplay">2025</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Storage Usage -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="stats-card">
+                            <h5 class="mb-3">Storage Usage</h5>
+                            
+                            <!-- iCloud-style Segmented Progress Bar -->
+                            <div class="storage-visualization mb-4">
+                                <div class="storage-bar-container mb-3">
+                                    <div class="storage-bar" id="storageBar">
+                                        <!-- Segments will be dynamically generated -->
+                            </div>
+                            </div>
+                                
+                                <!-- Storage Summary -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="storage-summary" id="storageSummary">0 GB of 500 GB Used</span>
+                                    <span class="storage-percentage text-muted" id="storagePercentage">0%</span>
+                                </div>
+                                
+                                <!-- File Type Legend -->
+                                <div class="storage-legend">
+                                    <div class="row g-2" id="storageLegend">
+                                        <!-- Legend items will be dynamically generated -->
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Files -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="stats-card">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Recent Files</h5>
+                                <a href="#" class="btn btn-outline-primary btn-sm" data-section="files">View All</a>
+                            </div>
+                            <div id="recentFilesList">
+                                <p class="text-muted text-center py-4">No files uploaded yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Section -->
+            <div class="content-section" id="files-section">
+                <div class="stats-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0">My Files</h5>
+                        <div class="d-flex gap-2 align-items-center flex-nowrap date-filter">
+                            <!-- Quick search moved left so Apply remains visible -->
+                            <input type="text" class="form-control" placeholder="Search files..." id="fileSearch" style="width: 220px;">
+                            <!-- Date filter presets -->
+                            <select class="form-select preset-input" id="fileDatePreset" style="width: 180px;">
+                                <option value="all" selected>All time</option>
+                                <option value="7d">Last 7 days</option>
+                                <option value="30d">Last 30 days</option>
+                                <option value="6m">Last 6 months</option>
+                                <option value="1y">Last 1 year</option>
+                            </select>
+                            <!-- Custom range temporarily removed -->
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Name</th>
+                                    <th style="width: 15%;">Type</th>
+                                    <th style="width: 15%;">Size</th>
+                                    <th style="width: 20%;">Uploaded On</th>
+                                    <th style="width: 10%;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filesTableBody">
+                        <!-- Files will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="content-section" id="upload-section">
+                <div class="stats-card">
+                    <h5 class="mb-4">Upload Files</h5>
+                    
+                    <!-- Storage Usage Display -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">Storage Usage</h6>
+                        
+                        <!-- iCloud-style Segmented Progress Bar -->
+                        <div class="storage-visualization">
+                            <div class="storage-bar-container mb-3">
+                                <div class="storage-bar" id="uploadStorageBar">
+                                    <!-- Segments will be dynamically generated -->
+                        </div>
+                            </div>
+                            
+                            <!-- Storage Summary -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="storage-summary" id="uploadStorageSummary">0 GB of 500 GB Used</span>
+                                <span class="storage-percentage text-muted" id="uploadStoragePercentage">0%</span>
+                        </div>
+                        </div>
+                    </div>
+                    
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="fileInput" class="form-label">Choose Files (up to 100 files)</label>
+                            <input type="file" class="form-control" id="fileInput" name="file" multiple required>
+                            <div class="form-text">Hold Shift or Ctrl to select multiple files</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fileName" class="form-label">File Name (optional)</label>
+                            <input type="text" class="form-control" id="fileName" name="fileName" placeholder="Leave empty to use original filename">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="uploadButton">
+                            <i class="fas fa-upload me-2"></i>Upload Files
+                            <span id="loadingSpinner" class="spinner-border spinner-border-sm d-none ms-2" role="status" aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="content-section" id="analytics-section">
+                        <!-- Analytics Overview Cards -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 mb-3">
+                                <div class="stats-card">
+                                    <div class="d-flex align-items-center">
+                                        <div class="stats-icon bg-primary me-3">
+                                            <i class="fas fa-upload"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="text-muted mb-1">Uploaded</h6>
+                                            <h4 class="mb-0" id="analyticsFilesUploaded">0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="stats-card">
+                                    <div class="d-flex align-items-center">
+                                        <div class="stats-icon bg-success me-3">
+                                            <i class="fas fa-download"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="text-muted mb-1">Downloaded</h6>
+                                            <h4 class="mb-0" id="analyticsFilesDownloaded">0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="stats-card">
+                                    <div class="d-flex align-items-center">
+                                        <div class="stats-icon bg-warning me-3">
+                                            <i class="fas fa-trash"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="text-muted mb-1">Deleted</h6>
+                                            <h4 class="mb-0" id="analyticsFilesDeleted">0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="stats-card">
+                                    <div class="d-flex align-items-center">
+                                        <div class="stats-icon bg-info me-3">
+                                            <i class="fas fa-calendar-day"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="text-muted mb-1">Active Days</h6>
+                                            <h4 class="mb-0" id="analyticsActiveDays">0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                <!-- Charts Row -->
+                <div class="row mb-4">
+                            <div class="col-md-8">
+                                <div class="stats-card">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="mb-0">Storage Usage Over Time</h5>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="ma7Toggle">
+                                            <label class="form-check-label small" for="ma7Toggle">7‑day MA</label>
+                                        </div>
+                                    </div>
+                                    <div style="position: relative; height: 300px; width: 100%;">
+                                        <canvas id="storageChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                    <div class="col-md-4">
+                        <div class="stats-card">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Storage Composition</h5>
+                                <select id="fileTypesModeSelect" class="form-select form-select-sm" style="width: 160px;">
+                                    <option value="categories" selected>Categories</option>
+                                    <option value="topfiles">Top 10 Types</option>
+                                </select>
+                            </div>
+                            <div style="position: relative; height: 300px; width: 100%;">
+                                <canvas id="fileTypesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Analytics -->
+                <div class="row mb-5">
+                    <div class="col-md-6 mb-4">
+                        <div class="stats-card">
+                            <h5 class="mb-3">Recent Activity</h5>
+                            <div id="recentActivityList">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="fas fa-history fs-1 mb-3"></i>
+                                    <p>No recent activity</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="stats-card">
+                            <h5 class="mb-3">Storage Breakdown</h5>
+                            <div id="analyticsStorageBreakdown">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="fas fa-hdd fs-1 mb-3"></i>
+                                    <p>Loading storage breakdown...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-4">
+                        <div class="stats-card">
+                            <h5 class="mb-3">Uploads by Category (last 7 days)</h5>
+                            <div style="height: 240px;">
+                                <canvas id="uploadsByCategoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-4">
+                        <div class="stats-card">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Uploads Over the Year</h5>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="uploadsShowMA" checked>
+                                    <label class="form-check-label small" for="uploadsShowMA">4‑week Avg</label>
+                                </div>
+                            </div>
+                            <div style="height: 220px;">
+                                <canvas id="uploadsTrendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plans Section -->
+            <div class="content-section" id="plans-section">
+                <div class="stats-card">
+                    <h5 class="mb-4">Subscription Plans</h5>
+                    <div class="row" id="plansContainer">
+                        <!-- Plans will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="content-section" id="profile-section">
+                <div class="stats-card">
+                    <h5 class="mb-4">Profile Settings</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <form id="profileForm">
+                                <div class="mb-3">
+                                    <label for="profileUsername" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="profileUsername" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="profileEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="profileEmail">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="profileFirstName" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="profileFirstName">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="profileLastName" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="profileLastName">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </form>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Account Information</h6>
+                            <div class="list-group">
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>Member Since</span>
+                                    <span id="profileMemberSince">-</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>Current Plan</span>
+                                    <span id="profileCurrentPlan">-</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>Storage Used</span>
+                                    <span id="profileStorageUsed">-</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>Total Files</span>
+                                    <span id="profileTotalFiles">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="content-section" id="settings-section">
+                <div class="stats-card">
+                    <h5 class="mb-4">Account Settings</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Security</h6>
+                            <form id="passwordForm">
+                                <div class="mb-3">
+                                    <label for="currentPassword" class="form-label">Current Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="currentPassword">
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleCurrentPassword">
+                                            <i class="fas fa-eye" id="toggleCurrentPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newPassword" class="form-label">New Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="newPassword">
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleNewPassword">
+                                            <i class="fas fa-eye" id="toggleNewPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="confirmPassword">
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                            <i class="fas fa-eye" id="toggleConfirmPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning">Change Password</button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Preferences</h6>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="emailNotifications">
+                                <label class="form-check-label" for="emailNotifications">
+                                    Email Notifications
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="autoBackup">
+                                <label class="form-check-label" for="autoBackup">
+                                    Auto Backup
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="darkMode">
+                                <label class="form-check-label" for="darkMode">
+                                    Dark Mode
+                                </label>
+                            </div>
+                            <button class="btn btn-secondary">Save Preferences</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Flatpickr date picker -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="main.js?v=20250929-01"></script>
+</body>
+</html>
